@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: encabezado('Reportes PDF')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+
+<main class="container">
+    <h1 class="h3 mb-3">Reportes PDF</h1>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a th:href="@{/reportes/clientes}" target="_blank" class="btn btn-outline-primary">Clientes</a>
+        <a th:href="@{/reportes/proveedores}" target="_blank" class="btn btn-outline-primary">Proveedores</a>
+        <a th:href="@{/reportes/inventario}" target="_blank" class="btn btn-outline-primary">Inventario</a>
+        <a th:href="@{/ventas}" class="btn btn-outline-primary">Comprobante de venta</a>
+    </div>
+
+    <h2 class="h5">Ventas por rango de fechas</h2>
+    <p class="text-muted small">Deje las fechas vacías para incluir todas las ventas.</p>
+    <form th:action="@{/reportes/ventas}" method="get" target="_blank" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label" for="desde">Desde</label>
+            <input type="date" class="form-control" id="desde" name="desde">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="hasta">Hasta</label>
+            <input type="date" class="form-control" id="hasta" name="hasta">
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-outline-primary">Generar PDF</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragmentos :: pie}"></footer>
+</body>
+</html>

@@ -2,6 +2,7 @@ package ec.edu.itsqmet.gestionventas.controller;
 
 import ec.edu.itsqmet.gestionventas.model.Proveedor;
 import ec.edu.itsqmet.gestionventas.service.ProveedorService;
+import ec.edu.itsqmet.gestionventas.service.ReglaNegocioException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -45,6 +46,19 @@ public class ProveedorController {
                 });
     }
 
+    @GetMapping("/{id:\\d+}")
+    public String detalle(@PathVariable Long id, Model model, RedirectAttributes flash) {
+        return servicio.buscarPorId(id)
+                .map(proveedor -> {
+                    model.addAttribute("proveedor", proveedor);
+                    return "proveedores/detalle";
+                })
+                .orElseGet(() -> {
+                    flash.addFlashAttribute("error", "Proveedor no encontrado");
+                    return "redirect:/proveedores";
+                });
+    }
+
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("proveedor") Proveedor proveedor,
                           BindingResult resultado, RedirectAttributes flash) {
@@ -63,8 +77,12 @@ public class ProveedorController {
 
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Long id, RedirectAttributes flash) {
-        servicio.eliminar(id);
-        flash.addFlashAttribute("mensaje", "Proveedor eliminado correctamente");
+        try {
+            servicio.eliminar(id);
+            flash.addFlashAttribute("mensaje", "Proveedor eliminado correctamente");
+        } catch (ReglaNegocioException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/proveedores";
     }
 }

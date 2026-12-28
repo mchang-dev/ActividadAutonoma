@@ -14,7 +14,7 @@
 
     <form th:action="@{/ventas}" method="get" class="row g-2 mb-3">
         <div class="col-md-6">
-            <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Buscar por número de factura o cédula del cliente">
+            <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Buscar por número de factura, apellido o cédula del cliente">
         </div>
         <div class="col-auto">
             <button type="submit" class="btn btn-outline-primary">Buscar</button>
@@ -28,9 +28,8 @@
             <tr>
                 <th>N.º factura</th>
                 <th>Fecha</th>
-                <th>Cédula cliente</th>
-                <th>Cantidad</th>
-                <th>Precio unitario</th>
+                <th>Cliente</th>
+                <th>Artículos</th>
                 <th>Total</th>
                 <th>Método de pago</th>
                 <th class="text-end">Acciones</th>
@@ -40,12 +39,13 @@
             <tr th:each="v : ${ventas}">
                 <td th:text="${v.numeroFactura}"></td>
                 <td th:text="${v.fecha}"></td>
-                <td th:text="${v.cedulaCliente}"></td>
-                <td th:text="${v.cantidad}"></td>
-                <td th:text="${v.precioUnitario}"></td>
+                <td th:text="${v.cliente.nombreCompleto}"></td>
+                <td th:text="${v.cantidadArticulos}"></td>
                 <td th:text="${v.total}"></td>
                 <td th:text="${v.metodoPago}"></td>
                 <td class="text-end text-nowrap">
+                    <a th:href="@{/ventas/{id}(id=${v.id})}" class="btn btn-sm btn-outline-secondary">Detalle</a>
+                    <a th:href="@{/reportes/ventas/{id}/comprobante(id=${v.id})}" target="_blank" class="btn btn-sm btn-dark">PDF</a>
                     <a th:href="@{/ventas/editar/{id}(id=${v.id})}" class="btn btn-sm btn-outline-primary">Editar</a>
                     <form th:action="@{/ventas/eliminar/{id}(id=${v.id})}" method="post" class="d-inline" onsubmit="return confirm('¿Está seguro de eliminar este registro?');">
                         <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
@@ -53,7 +53,7 @@
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(ventas)}">
-                <td colspan="8" class="text-center text-muted py-4">No hay registros.</td>
+                <td colspan="7" class="text-center text-muted py-4">No hay registros.</td>
             </tr>
             </tbody>
         </table>

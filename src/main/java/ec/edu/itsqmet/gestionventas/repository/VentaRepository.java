@@ -12,7 +12,7 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
 
     List<Venta> findAllByOrderByFechaDescIdDesc();
 
-    List<Venta> findByNumeroFacturaContainingOrCedulaClienteContaining(
+    List<Venta> findByNumeroFacturaContainingOrClienteApellidosContainingIgnoreCaseOrClienteCedulaContaining(
             String numeroFactura, String apellidos, String cedula);
 
     List<Venta> findByFechaBetweenOrderByFechaAscIdAsc(LocalDate desde, LocalDate hasta);

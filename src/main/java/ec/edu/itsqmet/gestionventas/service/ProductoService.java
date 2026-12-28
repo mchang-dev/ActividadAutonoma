@@ -1,6 +1,7 @@
 package ec.edu.itsqmet.gestionventas.service;
 
 import ec.edu.itsqmet.gestionventas.model.Producto;
+import ec.edu.itsqmet.gestionventas.repository.DetalleVentaRepository;
 import ec.edu.itsqmet.gestionventas.repository.ProductoRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -12,9 +13,11 @@ import java.util.Optional;
 public class ProductoService {
 
     private final ProductoRepository repositorio;
+    private final DetalleVentaRepository detalleVentaRepositorio;
 
-    public ProductoService(ProductoRepository repositorio) {
+    public ProductoService(ProductoRepository repositorio, DetalleVentaRepository detalleVentaRepositorio) {
         this.repositorio = repositorio;
+        this.detalleVentaRepositorio = detalleVentaRepositorio;
     }
 
     public List<Producto> listar(String filtro) {
@@ -22,6 +25,10 @@ public class ProductoService {
             return repositorio.findAll(Sort.by("nombre"));
         }
         return repositorio.findByCodigoContainingIgnoreCaseOrNombreContainingIgnoreCase(filtro, filtro);
+    }
+
+    public List<Producto> listarActivos() {
+        return repositorio.findByActivoTrueOrderByNombreAsc();
     }
 
     public Optional<Producto> buscarPorId(Long id) {
@@ -33,6 +40,9 @@ public class ProductoService {
     }
 
     public void eliminar(Long id) {
+        if (detalleVentaRepositorio.existsByProductoId(id)) {
+            throw new ReglaNegocioException("No se puede eliminar: el producto ya fue vendido (se puede desactivar)");
+        }
         repositorio.deleteById(id);
     }
 

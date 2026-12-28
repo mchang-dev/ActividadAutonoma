@@ -1,6 +1,7 @@
 package ec.edu.itsqmet.gestionventas.service;
 
 import ec.edu.itsqmet.gestionventas.model.Proveedor;
+import ec.edu.itsqmet.gestionventas.repository.ProductoRepository;
 import ec.edu.itsqmet.gestionventas.repository.ProveedorRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -12,9 +13,11 @@ import java.util.Optional;
 public class ProveedorService {
 
     private final ProveedorRepository repositorio;
+    private final ProductoRepository productoRepositorio;
 
-    public ProveedorService(ProveedorRepository repositorio) {
+    public ProveedorService(ProveedorRepository repositorio, ProductoRepository productoRepositorio) {
         this.repositorio = repositorio;
+        this.productoRepositorio = productoRepositorio;
     }
 
     public List<Proveedor> listar(String filtro) {
@@ -33,6 +36,9 @@ public class ProveedorService {
     }
 
     public void eliminar(Long id) {
+        if (productoRepositorio.existsByProveedorId(id)) {
+            throw new ReglaNegocioException("No se puede eliminar: el proveedor tiene productos");
+        }
         repositorio.deleteById(id);
     }
 

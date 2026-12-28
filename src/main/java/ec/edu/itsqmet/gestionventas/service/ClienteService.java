@@ -2,6 +2,7 @@ package ec.edu.itsqmet.gestionventas.service;
 
 import ec.edu.itsqmet.gestionventas.model.Cliente;
 import ec.edu.itsqmet.gestionventas.repository.ClienteRepository;
+import ec.edu.itsqmet.gestionventas.repository.VentaRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -12,16 +13,18 @@ import java.util.Optional;
 public class ClienteService {
 
     private final ClienteRepository repositorio;
+    private final VentaRepository ventaRepositorio;
 
-    public ClienteService(ClienteRepository repositorio) {
+    public ClienteService(ClienteRepository repositorio, VentaRepository ventaRepositorio) {
         this.repositorio = repositorio;
+        this.ventaRepositorio = ventaRepositorio;
     }
 
     public List<Cliente> listar(String filtro) {
         if (filtro == null || filtro.isBlank()) {
             return repositorio.findAll(Sort.by("apellidos"));
         }
-    return repositorio.findByCedulaContainingOrNombresContainingIgnoreCaseOrApellidosContainingIgnoreCase(filtro, filtro, filtro);
+        return repositorio.findByCedulaContainingOrNombresContainingIgnoreCaseOrApellidosContainingIgnoreCase(filtro, filtro, filtro);
     }
 
     public Optional<Cliente> buscarPorId(Long id) {
@@ -29,11 +32,13 @@ public class ClienteService {
     }
 
     public Cliente guardar(Cliente cliente) {
-    return repositorio.save(cliente);
+        return repositorio.save(cliente);
     }
 
-
     public void eliminar(Long id) {
+        if (ventaRepositorio.existsByClienteId(id)) {
+            throw new ReglaNegocioException("No se puede eliminar: el cliente tiene ventas registradas");
+        }
         repositorio.deleteById(id);
     }
 
@@ -46,4 +51,4 @@ public class ClienteService {
     public long contar() {
         return repositorio.count();
     }
-    }
+}

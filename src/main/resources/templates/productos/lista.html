@@ -29,6 +29,7 @@
                 <th>Código</th>
                 <th>Nombre</th>
                 <th>Categoría</th>
+                <th>Proveedor</th>
                 <th>Precio</th>
                 <th>Stock</th>
                 <th>Activo</th>
@@ -40,6 +41,7 @@
                 <td th:text="${p.codigo}"></td>
                 <td th:text="${p.nombre}"></td>
                 <td th:text="${p.categoria}"></td>
+                <td th:text="${p.proveedor.razonSocial}"></td>
                 <td th:text="${p.precio}"></td>
                 <td th:text="${p.stock}"></td>
                 <td th:text="${p.activo} ? 'Sí' : 'No'"></td>
@@ -51,7 +53,7 @@
                 </td>
             </tr>
             <tr th:if="${#lists.isEmpty(productos)}">
-                <td colspan="7" class="text-center text-muted py-4">No hay registros.</td>
+                <td colspan="8" class="text-center text-muted py-4">No hay registros.</td>
             </tr>
             </tbody>
         </table>

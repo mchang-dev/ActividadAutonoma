@@ -1,7 +1,10 @@
 package ec.edu.itsqmet.gestionventas.controller;
 
 import ec.edu.itsqmet.gestionventas.model.Producto;
+import ec.edu.itsqmet.gestionventas.model.Proveedor;
 import ec.edu.itsqmet.gestionventas.service.ProductoService;
+import ec.edu.itsqmet.gestionventas.service.ProveedorService;
+import ec.edu.itsqmet.gestionventas.service.ReglaNegocioException;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,12 +19,13 @@ import java.util.List;
 public class ProductoController {
 
     private final ProductoService servicio;
+    private final ProveedorService proveedorService;
 
-    public ProductoController(ProductoService servicio) {
+    public ProductoController(ProductoService servicio, ProveedorService proveedorService) {
         this.servicio = servicio;
+        this.proveedorService = proveedorService;
     }
 
-    // Opciones del campo select, disponibles en todas las vistas de este controlador
     @ModelAttribute("categorias")
     public List<String> categorias() {
         return List.of("Electrónica", "Hogar", "Oficina", "Alimentos", "Otros");
@@ -71,8 +75,17 @@ public class ProductoController {
 
     @PostMapping("/eliminar/{id}")
     public String eliminar(@PathVariable Long id, RedirectAttributes flash) {
-        servicio.eliminar(id);
-        flash.addFlashAttribute("mensaje", "Producto eliminado correctamente");
+        try {
+            servicio.eliminar(id);
+            flash.addFlashAttribute("mensaje", "Producto eliminado correctamente");
+        } catch (ReglaNegocioException e) {
+            flash.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/productos";
+    }
+
+    @ModelAttribute("proveedores")
+    public List<Proveedor> proveedores() {
+        return proveedorService.listar(null);
     }
 }
